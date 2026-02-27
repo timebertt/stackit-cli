@@ -39,6 +39,18 @@ func AuthenticateServiceAccount(p *print.Printer, rt http.RoundTripper, disableW
 	authFields := make(map[authFieldKey]string)
 	var authFlowType AuthFlow
 	switch flow := rt.(type) {
+	case *clients.WorkloadIdentityFederationFlow:
+		p.Debug(print.DebugLevel, "authenticating using federated service account key")
+		// TODO: find the right flow
+		authFlowType = AUTH_FLOW_SERVICE_ACCOUNT_TOKEN
+
+		accessToken, err := flow.GetAccessToken()
+		if err != nil {
+			p.Debug(print.ErrorLevel, "get access token: %v", err)
+			return "", "", &errors.ActivateServiceAccountError{}
+		}
+
+		authFields[ACCESS_TOKEN] = accessToken
 	case keyFlowInterface:
 		p.Debug(print.DebugLevel, "authenticating using service account key")
 		authFlowType = AUTH_FLOW_SERVICE_ACCOUNT_KEY

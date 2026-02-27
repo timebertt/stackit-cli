@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/stackitcloud/stackit-sdk-go/core/clients"
+
 	"github.com/stackitcloud/stackit-cli/internal/pkg/config"
 	"github.com/stackitcloud/stackit-cli/internal/pkg/print"
 
@@ -31,6 +33,10 @@ func AuthenticationConfig(p *print.Printer, reauthorizeUserRoutine func(p *print
 	if accessToken != "" {
 		authCfgOption = sdkConfig.WithToken(accessToken)
 		return authCfgOption, nil
+	}
+
+	if os.Getenv(clients.FederatedTokenFileEnv) != "" {
+		return sdkConfig.WithWorkloadIdentityFederationAuth(), nil
 	}
 
 	flow, err := GetAuthFlow()
